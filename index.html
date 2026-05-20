@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Космическое путешествие | Галактический портал</title>
+    <!-- Шрифты и иконки -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050b1a;
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Звездный фон с анимацией */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, #0a0f2a 0%, #03050b 100%);
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1);}
+            50% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* Контейнер контента поверх звезд */
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Анимация для планет (парящие) */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg);}
+            50% { transform: translateY(-20px) rotate(3deg);}
+            100% { transform: translateY(0px) rotate(0deg);}
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg);}
+            to { transform: rotate(360deg);}
+        }
+
+        /* Стили секций */
+        section {
+            padding: 80px 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a0c0ff, #6a4eff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(106, 78, 255, 0.3);
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            max-width: 700px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        /* Кнопки с эффектом свечения */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        .btn {
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: rgba(106, 78, 255, 0.8);
+            color: white;
+            box-shadow: 0 0 15px rgba(106, 78, 255, 0.6);
+        }
+
+        .btn-primary:hover {
+            background: #6a4eff;
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #6a4eff;
+            border-color: white;
+        }
+
+        .btn-outline {
+            background: rgba(10, 20, 50, 0.6);
+            border: 1px solid #4c7eff;
+            color: #c2e0ff;
+        }
+
+        .btn-outline:hover {
+            background: #2a4cbb;
+            transform: scale(1.05);
+            border-color: white;
+            color: white;
+        }
+
+        /* Карточки планет (галерея) */
+        .planets-section {
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0eaff, #9b7eff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .planets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .planet-card {
+            background: rgba(20, 30, 55, 0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 30px 20px;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.5);
+        }
+
+        .planet-card:hover {
+            transform: translateY(-15px);
+            border-color: #6a4eff;
+            box-shadow: 0 30px 40px -15px #6a4eff40;
+        }
+
+        .planet-img {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            animation: float 5s infinite ease-in-out;
+        }
+
+        .planet-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 12px rgba(255,255,200,0.6));
+            transition: transform 0.3s;
+        }
+
+        .planet-card:hover .planet-img img {
+            transform: scale(1.05);
+        }
+
+        .planet-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 15px 0 10px;
+        }
+
+        .planet-desc {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+            padding: 0 12px;
+        }
+
+        .planet-link {
+            display: inline-block;
+            background: none;
+            border: 1px solid #6a4eff;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #bbd4ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .planet-link:hover {
+            background: #6a4eff;
+            color: white;
+            box-shadow: 0 0 12px #6a4eff;
+        }
+
+        /* Секция с интерактивной кнопкой (ссылка) */
+        .call-section {
+            background: radial-gradient(circle at 20% 30%, rgba(60, 30, 120, 0.3), transparent);
+            border-radius: 60px;
+            margin: 40px auto;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .big-link {
+            font-size: 1.3rem;
+            margin-top: 20px;
+        }
+
+        /* Footer ссылки */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 40px;
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 1.8rem;
+            margin: 0 15px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .social-icons a:hover {
+            color: #9b7eff;
+            transform: translateY(-5px);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 760px) {
+            section {
+                padding: 50px 20px;
+            }
+            .btn {
+                padding: 10px 24px;
+            }
+            .planets-grid {
+                gap: 25px;
+            }
+            .planet-img {
+                width: 110px;
+                height: 110px;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Эффект скролла (плавный) */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a1025;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6a4eff;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="stars" id="starfield"></div>
+
+<div class="content">
+    <!-- Hero секция -->
+    <section class="hero">
+        <h1>❄️ ГАЛАКТИЧЕСКИЙ <br> ПУТЕШЕСТВЕННИК 🚀</h1>
+        <p>Открой для себя тайны далёких миров, мерцающих звёзд и неизведанных планет. Присоединяйся к экспедиции в глубины космоса.</p>
+        <div class="btn-group">
+            <a href="#planets" class="btn btn-primary"><i class="fas fa-rocket"></i> Исследовать планеты</a>
+            <a href="#" id="cosmicEventBtn" class="btn btn-outline"><i class="fas fa-star-of-life"></i> Случайный факт</a>
+        </div>
+    </section>
+
+    <!-- Секция Планеты (картинки + ссылки) -->
+    <section id="planets" class="planets-section">
+        <h2 class="section-title"><i class="fas fa-globe-asia"></i> Ближайшие миры</h2>
+        <div class="planets-grid">
+            <!-- Карточка Марс -->
+            <div class="planet-card">
+                <div class="planet-img">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e35f3e'/%3E%3Ccircle cx='35' cy='40' r='6' fill='%23b23c1c'/%3E%3Ccircle cx='65' cy='55' r='8' fill='%23993a1a'/%3E%3Cpath d='M20 70 L35 65 L45 72 L60 68 L75 74' stroke='%237a2a0e' fill='none' stroke-width='2'/%3E%3C/svg%3E" alt="Mars">
+                </div>
+                <h3 class="planet-name">Марс</h3>
+                <p class="planet-desc">Красная планета, покрытая таинственными дюнами и высочайшими вулканами Солнечной системы.</p>
+                <a href="https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D1%80%D1%81" target="_blank" class="planet-link">Узнать больше <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <!-- Карточка Юпитер -->
+            <div class="planet-card">
+                <div class="planet-img">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23d9b48b'/%3E%3Cellipse cx='50' cy='50' rx='40' ry='20' fill='%23b37b48'/%3E%3Ccircle cx='30' cy='45' r='7' fill='%238c531e'/%3E%3Ccircle cx='70' cy='52' r='9' fill='%23a7652c'/%3E%3C/svg%3E" alt="Jupiter">
+                </div>
+                <h3 class="planet-name">Юпитер</h3>
+                <p class="planet-desc">Газовый гигант с Большим красным пятном и десятками лун. Защитник Земли от астероидов.</p>
+                <a href="https://ru.wikipedia.org/wiki/%D0%AE%D0%BF%D0%B8%D1%82%D0%B5%D1%80" target="_blank" class="planet-link">Узнать больше <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <!-- Карточка Сатурн -->
+            <div class="planet-card">
+                <div class="planet-img">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='35' fill='%23e8d6a8'/%3E%3Cellipse cx='50' cy='50' rx='55' ry='12' fill='none' stroke='%23d6b575' stroke-width='4'/%3E%3C/svg%3E" alt="Saturn">
+                </div>
+                <h3 class="planet-name">Сатурн</h3>
+                <p class="planet-desc">Знаменит своими великолепными кольцами из льда и камня. Настоящая жемчужина Солнечной системы.</p>
+                <a href="https://ru.wikipedia.org/wiki/%D0%A1%D0%B0%D1%82%D1%83%D1%80%D0%BD" target="_blank" class="planet-link">Узнать больше <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <!-- Карточка Нептун -->
+            <div class="planet-card">
+                <div class="planet-img">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23286b9e'/%3E%3Ccircle cx='35' cy='38' r='5' fill='%231b4f73'/%3E%3Cpath d='M55 30 L70 45 L60 60 L45 55 L30 70' stroke='%231a496b' fill='none' stroke-width='2'/%3E%3C/svg%3E" alt="Neptune">
+                </div>
+                <h3 class="planet-name">Нептун</h3>
+                <p class="planet-desc">Ледяной гигант с самыми сильными ветрами в Солнечной системе, глубокий синий цвет завораживает.</p>
+                <a href="https://ru.wikipedia.org/wiki/%D0%9D%D0%B5%D0%BF%D1%82%D1%83%D0%BD" target="_blank" class="planet-link">Узнать больше <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Промежуточная секция с виджетом и кнопкой-ссылкой -->
+    <section class="call-section">
+        <div style="padding: 30px 20px;">
+            <h2 style="font-size: 2rem;"><i class="fas fa-telescope"></i> Стань астронавтом</h2>
+            <p style="max-width: 600px; margin: 15px auto;">Присоединяйся к виртуальной экскурсии по МКС и узнай, как живут космонавты на орбите.</p>
+            <a href="https://www.roscosmos.ru/" target="_blank" class="btn btn-primary big-link" style="margin-top: 10px;"><i class="fas fa-space-shuttle"></i> Миссия Роскосмос</a>
+            <div style="margin-top: 30px;">
+                <a href="#planet-fact" id="factBtnMobile" class="btn btn-outline" style="background: rgba(0,0,0,0.5);"><i class="fas fa-lightbulb"></i> Космический совет дня</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция для ссылок на космические проекты + анимационная кнопка -->
+    <section id="resources" style="text-align: center;">
+        <h2 class="section-title">🔭 Исследуй дальше</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; margin: 40px 0;">
+            <a href="https://hubble.nasa.gov/" target="_blank" class="btn btn-outline"><i class="fas fa-satellite"></i> Телескоп Хаббл</a>
+            <a href="https://www.spacex.com/" target="_blank" class="btn btn-outline"><i class="fas fa-falcon"></i> SpaceX</a>
+            <a href="https://www.esa.int/" target="_blank" class="btn btn-outline"><i class="fas fa-globe-europe"></i> Европейское космическое агентство</a>
+        </div>
+        <div class="planet-card" style="max-width: 500px; margin: 30px auto; background: rgba(0,0,0,0.4);">
+            <i class="fas fa-quote-left" style="font-size: 2rem; opacity: 0.6;"></i>
+            <p style="font-style: italic; margin: 15px;">"Космос — это не просто далеко, это гораздо больше, чем мы можем вообразить"</p>
+            <p>— Карл Саган</p>
+        </div>
+    </section>
+
+    <!-- Footer с соц.сетями (ссылки) -->
+    <footer class="footer">
+        <div class="social-icons">
+            <a href="https://www.instagram.com/nasa/" target="_blank" aria-label="Instagram NASA"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com/nasa" target="_blank" aria-label="Twitter NASA"><i class="fab fa-twitter"></i></a>
+            <a href="https://github.com/nasa" target="_blank" aria-label="GitHub NASA"><i class="fab fa-github"></i></a>
+            <a href="https://www.youtube.com/user/NASAtelevision" target="_blank" aria-label="YouTube NASA"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p style="margin-top: 25px; font-size: 0.85rem; opacity: 0.7;">© 2025 Галактический портал | Космическое вдохновение бесконечно 🚀</p>
+    </footer>
+</div>
+
+<script>
+    // Генерация звездного фона с анимацией (более 300 звезд)
+    function createStars() {
+        const starContainer = document.getElementById('starfield');
+        if (!starContainer) return;
+        const starsCount = 400;
+        for (let i = 0; i < starsCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            const duration = Math.random() * 2 + 1.5;
+            star.style.animation = `twinkle ${duration}s infinite ease-in-out`;
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starContainer.appendChild(star);
+        }
+        // Дополнительные редкие крупные звезды
+        for (let i = 0; i < 80; i++) {
+            const bigStar = document.createElement('div');
+            bigStar.classList.add('star');
+            const sz = Math.random() * 4 + 2;
+            bigStar.style.width = sz + 'px';
+            bigStar.style.height = sz + 'px';
+            bigStar.style.left = Math.random() * 100 + '%';
+            bigStar.style.top = Math.random() * 100 + '%';
+            bigStar.style.opacity = '0.7';
+            bigStar.style.animation = `twinkle ${Math.random() * 3 + 2}s infinite`;
+            starContainer.appendChild(bigStar);
+        }
+    }
+
+    // Случайные космические факты для кнопок
+    const cosmicFacts = [
+        "✨ В космосе есть облако спирта, которое могло бы создать 400 триллионов триллионов пинт пива!",
+        "🪐 На Сатурне и Юпитере идут алмазные дожди из-за давления и углерода.",
+        "🌍 Один день на Венере длиннее одного года на Венере.",
+        "🚀 Самая большая гора в Солнечной системе — Олимп на Марсе, высотой 22 км.",
+        "🌌 Каждый год Млечный Путь сталкивается с карликовой галактикой, поглощая её.",
+        "👨‍🚀 На Луне есть следы астронавтов, которые сохранятся миллионы лет из-за отсутствия ветра.",
+        "☀️ Солнце составляет 99,86% массы всей Солнечной системы.",
+        "📡 Voyager 1 улетел на 23 миллиарда км от Земли и продолжает передавать сигналы."
+    ];
+
+    function showRandomFact() {
+        const randomIndex = Math.floor(Math.random() * cosmicFacts.length);
+        const fact = cosmicFacts[randomIndex];
+        // Используем красивый всплывающий alert, но с дизайном? Сделаем уведомление в стиле модального окошка? 
+        // Простой alert не портит стиль, но для атмосферы создадим кастомное всплывающее уведомление, не нарушая UX
+        // Создадим элемент всплывающей подсказки
+        const notif = document.createElement('div');
+        notif.innerText = fact;
+        notif.style.position = 'fixed';
+        notif.style.bottom = '30px';
+        notif.style.left = '50%';
+        notif.style.transform = 'translateX(-50%)';
+        notif.style.backgroundColor = '#1a1f3ade';
+        notif.style.backdropFilter = 'blur(12px)';
+        notif.style.color = '#eef5ff';
+        notif.style.padding = '16px 28px';
+        notif.style.borderRadius = '60px';
+        notif.style.borderLeft = '6px solid #6a4eff';
+        notif.style.fontWeight = '500';
+        notif.style.fontSize = '1rem';
+        notif.style.zIndex = '9999';
+        notif.style.boxShadow = '0 0 30px rgba(106,78,255,0.5)';
+        notif.style.fontFamily = 'Inter, sans-serif';
+        notif.style.maxWidth = '90%';
+        notif.style.textAlign = 'center';
+        notif.style.pointerEvents = 'none';
+        notif.style.transition = 'opacity 0.3s';
+        document.body.appendChild(notif);
+        setTimeout(() => {
+            notif.style.opacity = '0';
+            setTimeout(() => {
+                if (notif.parentNode) notif.remove();
+            }, 400);
+        }, 3800);
+    }
+
+    // Вторая кнопка "космический факт", так же добавим обработчик для "Случайный факт"
+    document.addEventListener('DOMContentLoaded', () => {
+        createStars();
+
+        const eventBtn = document.getElementById('cosmicEventBtn');
+        if (eventBtn) {
+            eventBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showRandomFact();
+            });
+        }
+
+        // добавим факт для кнопки внутри call-section, если такая есть
+        const factMobileBtn = document.getElementById('factBtnMobile');
+        if (factMobileBtn) {
+            factMobileBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showRandomFact();
+            });
+        }
+
+        // Можно добавить параллакс эффект при наведении? Не обязательно, но сделаем динамические звезды чуть чувствительными к мыши - кайф
+        // Небольшой эффект: движение фона при движении мыши (очень легкий)
+        document.body.addEventListener('mousemove', (e) => {
+            const starsField = document.getElementById('starfield');
+            if (starsField) {
+                const x = (e.clientX / window.innerWidth) * 10;
+                const y = (e.clientY / window.innerHeight) * 10;
+                starsField.style.transform = `translate(${x * 0.05}px, ${y * 0.05}px)`;
+            }
+        });
+        // подстраховка для ресайза
+        window.addEventListener('resize', () => {
+            const starsField = document.getElementById('starfield');
+            if (starsField) starsField.style.transform = 'translate(0,0)';
+        });
+    });
+</script>
+<!-- Дополнительно кнопки с ссылками уже есть внутри карточек и секции ресурсов -->
+<!-- Картинки планет - векторные svg встроены для чистоты кода. Легковесные, стильные -->
+</body>
+</html>
